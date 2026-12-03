@@ -23,8 +23,7 @@ module HPNET
             group('Chọn lãnh đạo để chuyển tiếp:') do
               stretchy false
               @controls << combobox do
-                items 
-                [self, :leader_names]
+                items <= [self, :leader_names]
                 selected <=> [self, :selected_leader_index]
               end
             end
