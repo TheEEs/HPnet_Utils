@@ -17,8 +17,6 @@ class ClientTest < Minitest::Test
     def approve_document(document_id: nil, lanhdao_id: nil)
       return unless logged_in? and document_id and lanhdao_id
 
-      @vanthu_id ||= workers.find { |w| w.name.match?(VANTHU_REGEX) }&.id
-      puts @vanthu_id
       true
     end
   end
@@ -64,6 +62,14 @@ class ClientTest < Minitest::Test
       refute_empty leader[:name]
       refute_empty leader[:value]
     end
+  end
+
+  def test_vanthu_id_extraction
+    session = client_login_success
+    assert_instance_of HPNET::Client::Session, session 
+    _vanthu_id = client.instance_eval { vanthu_id }
+    assert_kind_of String, _vanthu_id
+    refute_empty _vanthu_id
   end
 
   def test_get_leaders_fail

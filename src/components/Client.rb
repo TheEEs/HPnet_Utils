@@ -142,13 +142,12 @@ module HPNET
     def approve_document(document_id: nil, lanhdao_id: nil)
       return unless logged_in? && document_id && lanhdao_id
 
-      @vanthu_id ||= workers.find { |w| w.name.match?(VANTHU_REGEX) }&.id
-      raise ClericalAssistantNotFound, 'Không tìm thấy tài khoản văn thư' unless @vanthu_id
+      raise ClericalAssistantNotFound, 'Không tìm thấy tài khoản văn thư' unless vanthu_id
 
       body = APPROVE_DOCUMENT_REQUEST_BODY.merge(
         **approve_validation_tokens,
         'dataLanhdaoId' => lanhdao_id,
-        'drpVanthuId' => @vanthu_id
+        'drpVanthuId' => vanthu_id
       )
       res = HTTParty.post(approve_document_url(document_id: document_id),
                           headers: authenticated_headers,
@@ -185,6 +184,17 @@ module HPNET
     end
 
     alias validation_tokens upload_validation_tokens
+
+    def extract_vanthu_id(html_doc)
+      html_doc.at_css('select#drpVanthuId option')&.attr('value')
+    end
+
+    def vanthu_id(force_update: false)
+      if force_update || !@vanthu_id
+        @vanthu_id = approve_page { |doc| extract_vanthu_id(doc) }
+      end
+      @vanthu_id
+    end
 
     def approve_validation_tokens(force_update: false)
       if force_update || !@approve_validation_tokens
