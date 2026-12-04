@@ -18,7 +18,7 @@ class ClientTest < Minitest::Test
       return unless logged_in? and document_id and lanhdao_id
 
       @vanthu_id ||= workers.find { |w| w.name.match?(VANTHU_REGEX) }&.id
-
+      puts @vanthu_id
       true
     end
   end

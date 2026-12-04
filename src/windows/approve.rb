@@ -86,7 +86,7 @@ module HPNET
               self.percent = (@count * 100.to_f) / all_docs.size
             end
           end
-        rescue HPNET::Client::ClericalAssistantNotFound
+        rescue HPNET::Client::Helpers::ClericalAssistantNotFound
           Glimmer::LibUI.queue_main do
             msg_box_error(@window, 'Lỗi',
                           "Không tìm thấy tài khoản văn thư.\nHãy đảm bảo rằng văn thư cơ quan có chứa cụm từ \"Văn thư\" trong tên của họ")

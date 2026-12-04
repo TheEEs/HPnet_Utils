@@ -54,13 +54,21 @@ module HPNET
       return if docs.empty?
 
       Sync do
-        semaphore = Async::Semaphore.new(20)
+        barrier = Async::Barrier.new
+        semaphore = Async::Semaphore.new(20, parent: barrier)
         docs.each do |doc|
           semaphore.async do
             doc_id = doc['VanbanDiId']
             res = client.approve_document(document_id: doc_id, lanhdao_id: lanhdao_id)
             yield res, doc, docs if block_given?
           end
+        end
+        barrier.wait do |task|
+          task.wait
+        rescue
+          raise
+        ensure 
+          barrier.cancel
         end
       end
     end
@@ -74,7 +82,8 @@ module HPNET
       return if files.empty?
 
       Sync do
-        semaphore = Async::Semaphore.new(5)
+        barrier = Async::Barrier.new
+        semaphore = Async::Semaphore.new(5, parent: barrier)
         files.each do |file|
           semaphore.async do
             upload_file = convert_to_pdf_if_possible(file)
@@ -89,6 +98,7 @@ module HPNET
             yield res, file, files if block_given?
           end
         end
+        barrier.wait
       end
     end
 
